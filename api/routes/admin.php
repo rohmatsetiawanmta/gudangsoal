@@ -2616,6 +2616,143 @@ if (str_starts_with($uri, '/admin/materi/shares/raw') && $method === 'GET') {
   exit;
 }
 
+// ==================
+// MATERI INTERAKTIF
+// ==================
+
+// GET /admin/materi-interaktif
+if ($uri === '/admin/materi-interaktif' && $method === 'GET') {
+  $page         = max(1, intval($_GET['page']  ?? 1));
+  $limit        = max(1, intval($_GET['limit'] ?? 20));
+  $offset       = ($page - 1) * $limit;
+  $search       = trim($_GET['search'] ?? '');
+  $subtopik_id  = isset($_GET['subtopik_id'])  && $_GET['subtopik_id']  !== '' ? intval($_GET['subtopik_id'])  : null;
+  $is_published = isset($_GET['is_published']) && $_GET['is_published'] !== '' ? intval($_GET['is_published']) : null;
+
+  $where  = [];
+  $params = [];
+  if ($search !== '')          { $where[] = 'mi.judul LIKE ?';       $params[] = "%$search%"; }
+  if ($subtopik_id !== null)   { $where[] = 'mi.subtopik_id = ?';    $params[] = $subtopik_id; }
+  if ($is_published !== null)  { $where[] = 'mi.is_published = ?';   $params[] = $is_published; }
+  $whereClause = $where ? 'WHERE ' . implode(' AND ', $where) : '';
+
+  $stmt = $pdo->prepare("
+    SELECT mi.id, mi.judul, mi.subtopik_id, mi.slides, mi.is_published, mi.urutan, mi.created_at, mi.updated_at,
+           st.nama AS subtopik, t.nama AS topik, mp.nama AS mapel, sj.nama AS subjenjang, j.nama AS jenjang
+    FROM materi_interaktif mi
+    JOIN subtopik   st ON mi.subtopik_id   = st.id
+    JOIN topik       t ON st.topik_id      = t.id
+    JOIN mapel      mp ON t.mapel_id       = mp.id
+    JOIN subjenjang sj ON mp.subjenjang_id = sj.id
+    JOIN jenjang     j ON sj.jenjang_id    = j.id
+    $whereClause
+    ORDER BY mi.updated_at DESC, mi.id DESC
+    LIMIT $limit OFFSET $offset
+  ");
+  $stmt->execute($params);
+  $rows = $stmt->fetchAll();
+
+  foreach ($rows as &$r) {
+    $slides = json_decode($r['slides'] ?? '[]', true) ?: [];
+    $r['jumlah_slide'] = count($slides);
+    unset($r['slides']);
+  }
+
+  $totalStmt = $pdo->prepare("SELECT COUNT(*) FROM materi_interaktif mi $whereClause");
+  $totalStmt->execute($params);
+
+  echo json_encode([
+    'data'            => $rows,
+    'total'           => (int) $totalStmt->fetchColumn(),
+    'published_count' => (int) $pdo->query('SELECT COUNT(*) FROM materi_interaktif WHERE is_published = 1')->fetchColumn(),
+    'draft_count'     => (int) $pdo->query('SELECT COUNT(*) FROM materi_interaktif WHERE is_published = 0')->fetchColumn(),
+  ]);
+  exit;
+}
+
+// GET /admin/materi-interaktif/detail?id=X
+if ($uri === '/admin/materi-interaktif/detail' && $method === 'GET') {
+  $id = $_GET['id'] ?? null;
+  if (!$id) { http_response_code(400); echo json_encode(['error' => 'id wajib']); exit; }
+
+  $stmt = $pdo->prepare("
+    SELECT mi.*,
+           st.nama AS subtopik, st.id AS subtopik_id,
+           t.nama  AS topik,    t.id  AS topik_id,
+           mp.nama AS mapel,    mp.id AS mapel_id,
+           sj.nama AS subjenjang, sj.id AS subjenjang_id,
+           j.nama  AS jenjang,  j.id  AS jenjang_id
+    FROM materi_interaktif mi
+    JOIN subtopik   st ON mi.subtopik_id   = st.id
+    JOIN topik       t ON st.topik_id      = t.id
+    JOIN mapel      mp ON t.mapel_id       = mp.id
+    JOIN subjenjang sj ON mp.subjenjang_id = sj.id
+    JOIN jenjang     j ON sj.jenjang_id    = j.id
+    WHERE mi.id = ?
+  ");
+  $stmt->execute([$id]);
+  $materi = $stmt->fetch();
+  if (!$materi) { http_response_code(404); echo json_encode(['error' => 'Materi interaktif tidak ditemukan']); exit; }
+
+  $materi['slides'] = json_decode($materi['slides'] ?? '[]', true) ?: [];
+  echo json_encode($materi);
+  exit;
+}
+
+// POST /admin/materi-interaktif
+if ($uri === '/admin/materi-interaktif' && $method === 'POST') {
+  if (empty($body['subtopik_id']) || empty($body['judul'])) {
+    http_response_code(400); echo json_encode(['error' => 'subtopik_id dan judul wajib']); exit;
+  }
+  $stmt = $pdo->prepare('
+    INSERT INTO materi_interaktif (subtopik_id, judul, slides, is_published, urutan)
+    VALUES (?, ?, ?, ?, ?)
+  ');
+  $stmt->execute([
+    $body['subtopik_id'],
+    trim($body['judul']),
+    json_encode($body['slides'] ?? []),
+    $body['is_published'] ?? 0,
+    isset($body['urutan']) ? (int) $body['urutan'] : 0,
+  ]);
+  http_response_code(201);
+  echo json_encode(['id' => (int) $pdo->lastInsertId()]);
+  exit;
+}
+
+// PUT /admin/materi-interaktif?id=X
+if ($uri === '/admin/materi-interaktif' && $method === 'PUT') {
+  $id = $_GET['id'] ?? null;
+  if (!$id) { http_response_code(400); echo json_encode(['error' => 'id wajib']); exit; }
+  if (empty($body['subtopik_id']) || empty($body['judul'])) {
+    http_response_code(400); echo json_encode(['error' => 'subtopik_id dan judul wajib']); exit;
+  }
+  $stmt = $pdo->prepare('
+    UPDATE materi_interaktif
+    SET subtopik_id=?, judul=?, slides=?, is_published=?, urutan=?, updated_at=NOW()
+    WHERE id=?
+  ');
+  $stmt->execute([
+    $body['subtopik_id'],
+    trim($body['judul']),
+    json_encode($body['slides'] ?? []),
+    $body['is_published'] ?? 0,
+    isset($body['urutan']) ? (int) $body['urutan'] : 0,
+    $id,
+  ]);
+  echo json_encode(['message' => 'Materi interaktif berhasil diupdate']);
+  exit;
+}
+
+// DELETE /admin/materi-interaktif?id=X
+if ($uri === '/admin/materi-interaktif' && $method === 'DELETE') {
+  $id = $_GET['id'] ?? null;
+  if (!$id) { http_response_code(400); echo json_encode(['error' => 'id wajib']); exit; }
+  $pdo->prepare('DELETE FROM materi_interaktif WHERE id = ?')->execute([$id]);
+  echo json_encode(['message' => 'Materi interaktif berhasil dihapus']);
+  exit;
+}
+
 // ── Feature Roadmap (Backlog) ─────────────────────────────────────────────────
 
 // GET /admin/roadmap

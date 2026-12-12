@@ -59,6 +59,8 @@ import AdminQuizDetail from "./features/admin/AdminQuizDetail";
 import AdminQuizSoalForm from "./features/admin/AdminQuizSoalForm";
 import AdminMateri from "./features/admin/AdminMateri";
 import AdminMateriForm from "./features/admin/AdminMateriForm";
+import AdminMateriInteraktif from "./features/admin/AdminMateriInteraktif";
+import AdminMateriInteraktifForm from "./features/admin/AdminMateriInteraktifForm";
 
 import LatihanPage from "./features/quiz/LatihanPage";
 import LatihanDetail from "./features/quiz/LatihanDetail";
@@ -72,6 +74,8 @@ import AdminSoalForm from "./features/admin/soal-form";
 import AdminSoalBulkImportPage from "./features/admin/AdminSoalBulkImportPage";
 import MateriDetail from "./features/materi/MateriDetail";
 import MateriList from "./features/materi/MateriList";
+import MateriInteraktifList from "./features/materi-interaktif/MateriInteraktifList";
+import MateriInteraktifDetail from "./features/materi-interaktif/MateriInteraktifDetail";
 import AdminMateriBulkImport from "./features/admin/AdminMateriBulkImport";
 import AdminViews from "./features/admin/AdminViews";
 import AdminShares from "./features/admin/AdminShares";
@@ -149,6 +153,8 @@ export default function App() {
       <Route path="/soal/:kode" element={<SoalDetail />} />
       <Route path="/materi" element={<MateriList />} />
       <Route path="/materi/:id" element={<MateriDetail />} />
+      <Route path="/materi-interaktif" element={<MateriInteraktifList />} />
+      <Route path="/materi-interaktif/:id" element={<MateriInteraktifDetail />} />
       <Route path="/paket" element={<PaketList />} />
       <Route path="/pembelian" element={<PembelianSaya />} />
       <Route path="/paket/:id" element={<PaketDetail />} />
@@ -203,6 +209,10 @@ export default function App() {
           <Route path="materi/tambah" element={<AdminMateriForm />} />
           <Route path="materi/edit/:id" element={<AdminMateriForm />} />
           <Route path="materi/bulk-import" element={<AdminMateriBulkImport />} />
+
+          <Route path="materi-interaktif" element={<AdminMateriInteraktif />} />
+          <Route path="materi-interaktif/tambah" element={<AdminMateriInteraktifForm />} />
+          <Route path="materi-interaktif/:id/edit" element={<AdminMateriInteraktifForm />} />
 
           <Route path="paket" element={<AdminPaket />} />
           <Route path="paket/tambah" element={<AdminPaketForm />} />

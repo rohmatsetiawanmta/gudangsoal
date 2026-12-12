@@ -4,7 +4,7 @@ import { Outlet, NavLink, useNavigate, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, BookOpen, FolderTree, LogOut, ChevronRight,
   PanelLeftClose, PanelLeftOpen, Users, Flag, Inbox,
-  ScrollText, Menu, X, MessageCircle, Dumbbell, GraduationCap, BarChart2, Share2, Map, Bug, Activity, PenTool, Package, Settings, Receipt,
+  ScrollText, Menu, X, MessageCircle, Dumbbell, GraduationCap, BarChart2, Share2, Map, Bug, Activity, PenTool, Package, Settings, Receipt, MonitorPlay,
 } from "lucide-react";
 import { useAuthStore } from "../auth/authStore";
 import useWindowWidth from "../../hooks/useWindowWidth";
@@ -19,6 +19,7 @@ const MENU = [
   { type: "link", to: "/admin/struktur", label: "Struktur", icon: FolderTree },
   { type: "link", to: "/admin/soal",     label: "Soal",     icon: BookOpen,      end: true, activeFor: ["/admin/soal/tambah", "/admin/soal/edit", "/admin/soal/bulk-import"] },
   { type: "link", to: "/admin/materi",   label: "Materi",   icon: GraduationCap, end: true, activeFor: ["/admin/materi/tambah", "/admin/materi/edit", "/admin/materi/bulk-import"] },
+  { type: "link", to: "/admin/materi-interaktif", label: "Materi Interaktif", icon: MonitorPlay, end: true, activeFor: ["/admin/materi-interaktif/"] },
   { type: "link", to: "/admin/paket",    label: "Paket",    icon: Package,       end: true, activeFor: ["/admin/paket/tambah", "/admin/paket/"] },
   { type: "link", to: "/admin/latihan",  label: "Latihan",  icon: Dumbbell },
   { type: "link", to: "/admin/transaksi", label: "Transaksi", icon: Receipt },
@@ -178,6 +179,9 @@ export default function AdminLayout() {
     if (location.pathname.startsWith("/admin/latihan"))          return "Kelola Latihan";
     if (location.pathname.startsWith("/admin/materi/tambah"))   return "Tambah Materi";
     if (location.pathname.startsWith("/admin/materi/edit"))     return "Edit Materi";
+    if (location.pathname.startsWith("/admin/materi-interaktif/tambah")) return "Tambah Materi Interaktif";
+    if (location.pathname.match(/\/admin\/materi-interaktif\/\d+\/edit/)) return "Edit Materi Interaktif";
+    if (location.pathname.startsWith("/admin/materi-interaktif"))  return "Kelola Materi Interaktif";
     if (location.pathname.startsWith("/admin/materi"))          return "Kelola Materi";
     if (location.pathname.startsWith("/admin/paket/tambah"))   return "Buat Paket";
     if (location.pathname.match(/\/admin\/paket\/\d+\/edit/))  return "Edit Paket";

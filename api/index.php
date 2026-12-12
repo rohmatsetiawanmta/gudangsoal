@@ -55,6 +55,8 @@ if (str_starts_with($uri, '/auth/')) {
   require 'routes/quiz.php';
 } elseif (str_starts_with($uri, '/games')) {
   require 'routes/game.php';
+} elseif (str_starts_with($uri, '/materi-interaktif')) {
+  require 'routes/materi-interaktif.php';
 } elseif (str_starts_with($uri, '/materi')) {
   require 'routes/materi.php';
 } elseif (str_starts_with($uri, '/midtrans/')) {
